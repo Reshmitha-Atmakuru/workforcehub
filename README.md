@@ -777,8 +777,3 @@ Edit `backend/docker-compose.yml` to set your MySQL root password before running
 
 Built with ☕ Java + Spring Boot 3 & ⚛️ React 19
 
----
-
-## 📝 License
-
-This project is submitted as part of an academic/internship assessment.
