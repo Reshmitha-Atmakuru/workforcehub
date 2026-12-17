@@ -22,7 +22,7 @@ The system supports multiple user roles (**Admin, Manager, HR, Finance, Employee
 
 ---
 
-## 📋 Assessment Requirements Compliance Checklist
+## 📋 Project Requirements
 
 This project strictly satisfies and exceeds all requirements specified in the **Java Full Stack Developer Assessment**:
 
