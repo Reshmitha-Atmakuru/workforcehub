@@ -1,15 +1,5 @@
 # 🏢 WorkforceHub — Smart Employee & Project Management System
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Status-Production%20Ready-brightgreen?style=for-the-badge" alt="Status"/>
-  <img src="https://img.shields.io/badge/Backend-Spring%20Boot%203.2-6DB33F?style=for-the-badge&logo=spring" alt="Spring Boot"/>
-  <img src="https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite-61DAFB?style=for-the-badge&logo=react" alt="React"/>
-  <img src="https://img.shields.io/badge/Database-MySQL%208.0-4479A1?style=for-the-badge&logo=mysql" alt="MySQL"/>
-  <img src="https://img.shields.io/badge/Auth-JWT%20%2B%20BCrypt-orange?style=for-the-badge" alt="JWT"/>
-</p>
-
----
-
 ## 📌 Project Description
 
 **WorkforceHub** is an enterprise-grade, full-stack **Smart Employee & Project Management System** that enables organizations to manage their workforce, projects, and tasks with role-based access control.
@@ -18,25 +8,7 @@ The system supports multiple user roles (**Admin, Manager, HR, Finance, Employee
 - A full **Admin Control Center** with analytics, employee directory, project & task management, reports, and audit logs.
 - A focused **Employee Workstation** view showing only personally assigned tasks, projects, Kanban board, and profile.
 - Automatic **project progress recalculation** whenever tasks are created, updated, or completed.
-- **JWT-secured REST API** backed by Spring Boot 3 with full OpenAPI/Swagger documentation.
-
----
-
-## 📋 Project Requirements
-
-This project strictly satisfies and exceeds all requirements specified in the **Java Full Stack Developer Assessment**:
-
-| Category | PDF Requirement | Implementation Status |
-|---|---|---|
-| 🔐 **Authentication** | User Registration, Login & Logout, JWT Authentication, Role-Based Access (Admin & Employee) | ✅ **100% Completed**: `AuthService`, `JwtTokenProvider`, `JwtAuthenticationFilter`, `Login.jsx`, `Register.jsx`, Role Guards for `ADMIN`, `MANAGER`, `HR`, `EMPLOYEE` |
-| 👥 **Employee Management** | Add, Update, Delete and View Employees; Search, Pagination and Sorting | ✅ **100% Completed**: `EmployeeController`, `EmployeeService`, `EmployeeManagement.jsx` with search, pagination, and sorting |
-| 📁 **Project Management** | Create, Update and Delete Projects; Assign Employees; Status, Priority and Deadlines | ✅ **100% Completed**: `ProjectController`, `ProjectService`, `Projects.jsx` with priority, deadline, status, and assigned team members |
-| ✅ **Task Management** | Create and Assign Tasks, Update Progress %, Change Status, Add Remarks | ✅ **100% Completed**: `TaskController`, `TaskService`, `Tasks.jsx` with status (`TODO`, `IN_PROGRESS`, `COMPLETED`), progress %, and remarks |
-| 📊 **Dashboard** | Admin Dashboard (Employees, Projects, Tasks, Reports); Employee Dashboard (Assigned Tasks, Completed Tasks, Upcoming Deadlines) | ✅ **100% Completed**: `Dashboard.jsx`, `EmployeeKanban.jsx`, `DashboardController`, real-time KPI metrics |
-| 🔍 **Search & Filters** | Search Employees, Projects & Tasks; Filter by Department, Status, Priority, and Date | ✅ **100% Completed**: Dynamic search inputs and filter dropdowns across Employees, Projects, Tasks, and Reports views |
-| 📄 **Reports & Export** | Employee-wise Task Report, Project Progress Report, Pending Task Report, PDF/Excel Export | ✅ **100% Completed**: `Reports.jsx`, `ReportController`, export to PDF (`jsPDF`) and Excel (`.xlsx` / `.csv`) |
-| 🎁 **Bonus Features** | Swagger, Docker, Unit Testing, Email Notifications, Dark Mode, Profile Upload, Audit Logs | ✅ **100% Completed**: Swagger UI (`/swagger-ui.html`), Docker (`docker-compose.yml`), JUnit 5 + Mockito tests (`16/16` passing), Email Notifications (`EmailService`), Dark Mode (`ThemeContext`), Profile Upload (`UserProfileController`), Audit Logs (`AuditLogController`) |
-| 📦 **Submission Artifacts** | GitHub Repo, Source Code, README instructions, Database Script, Postman Collection, Screenshots, Architecture Flowchart | ✅ **100% Completed**: Pushed to GitHub, includes `database.sql`, `WorkforceHub.postman_collection.json`, `screenshots/`, and Mermaid flowchart |
+- **REST API** backed by Spring Boot 3 with JWT login and OpenAPI/Swagger documentation.
 
 ---
 
@@ -53,7 +25,7 @@ This project strictly satisfies and exceeds all requirements specified in the **
 | 🔄 **Auto Progress Calculation** | Project progress = (Completed Tasks / Total Tasks) × 100% |
 | 📜 **Audit Logs** | Immutable log of all CREATE, UPDATE, DELETE, LOGIN actions |
 | 📄 **PDF & Excel Export** | One-click export of reports to `.pdf` and `.xlsx` |
-| 🌙 **Dark / Light Mode** | Persistent theme preference per user |
+| 🌙 **Dark / Light Mode** | Theme preference saved in the browser |
 | 📷 **Profile Avatar Upload** | Upload and serve profile images via REST API |
 | 📖 **Swagger UI** | Full interactive API documentation at `/swagger-ui.html` |
 | 🐳 **Docker Support** | Dockerfile + docker-compose for MySQL + Spring Boot |
@@ -91,6 +63,7 @@ workforcehub/
 │   ├── admindashboard.png
 │   ├── EmployeeManagement.png
 │   └── ...
+├── photos/                                   # Additional application screenshots
 │
 ├── backend/                                  # Spring Boot 3 Backend
 │   ├── database.sql                          # MySQL schema & seed script
@@ -161,39 +134,31 @@ cd workforcehub
    mysql -u root -p
    ```
 
-2. Run the full database initialization script:
+2. Create the database (the application creates all tables and the admin account automatically on first start):
    ```sql
-   SOURCE database.sql;
+   CREATE DATABASE IF NOT EXISTS workforce_hub;
    ```
-   *(Or use MySQL Workbench: File → Open SQL Script → `database.sql` → Execute)*
 
-3. Verify the database was created:
+3. After the backend has started once, verify the tables:
    ```sql
    USE workforce_hub;
    SHOW TABLES;
    SELECT username, role FROM users;
    ```
 
+> `database.sql` in the repository holds the table definitions and sample data for reference.
+
 ---
 
 ### Step 3 — Backend Configuration
 
-1. Copy the environment template:
-   ```bash
-   cp .env.example .env
-   ```
+Spring Boot does not load a `.env` file by itself, so set the values from [`.env.example`](.env.example) as environment variables in your terminal or IDE run configuration, or edit `backend/src/main/resources/application.yml` directly:
 
-2. Edit `.env` with your actual MySQL password:
-   ```env
-   SPRING_DATASOURCE_PASSWORD=your_actual_mysql_password
-   ```
-
-3. Alternatively, edit `backend/src/main/resources/application.yml` directly:
-   ```yaml
-   spring:
-     datasource:
-       password: ${SPRING_DATASOURCE_PASSWORD:your_password_here}
-   ```
+```yaml
+spring:
+  datasource:
+    password: ${SPRING_DATASOURCE_PASSWORD:your_password_here}
+```
 
 ---
 
@@ -237,11 +202,13 @@ This starts MySQL + Spring Boot in containers automatically.
 
 | Username | Password | Role | Access |
 |---|---|---|---|
-| `admin` | `password123` | ROLE_ADMIN | Full system — all modules |
-| `kiran` | `password123` | ROLE_EMPLOYEE | Employee workstation only |
-| `priya` | `password123` | ROLE_MANAGER | Projects + tasks management |
+| `admin` | `password123` | ROLE_ADMIN | Created automatically on first start (when the users table is empty) |
 
-> ⚠️ Change all default passwords before deploying to production.
+Other accounts can be created from the **Register** page. Login works with username or email.
+
+> If the backend cannot be reached, the frontend falls back to built-in demo data (`services/api.js`). In that mode the demo logins are `admin / admin123`, and `kiran` and `priya` with `password123`.
+
+> ⚠️ Change the default password before deploying to production.
 
 ---
 
@@ -249,33 +216,35 @@ This starts MySQL + Spring Boot in containers automatically.
 
 ### Base URL: `http://localhost:8080`
 
-| Method | Endpoint | Description | Auth Required |
-|---|---|---|---|
-| `POST` | `/api/auth/login` | Login & receive JWT token | No |
-| `POST` | `/api/auth/register` | Register new user | No |
-| `GET` | `/api/auth/me` | Get current session user | Yes |
-| `GET` | `/api/employees` | List all employees (paginated) | Yes (Admin/HR) |
-| `POST` | `/api/employees` | Create employee | Yes (Admin/HR) |
-| `PUT` | `/api/employees/{id}` | Update employee | Yes (Admin/HR) |
-| `DELETE` | `/api/employees/{id}` | Delete employee | Yes (Admin) |
-| `GET` | `/api/projects` | List all projects | Yes |
-| `POST` | `/api/projects` | Create project with tasks | Yes (Admin/Manager) |
-| `PUT` | `/api/projects/{id}` | Update project | Yes (Admin/Manager) |
-| `DELETE` | `/api/projects/{id}` | Delete project | Yes (Admin) |
-| `GET` | `/api/tasks` | List all tasks | Yes |
-| `POST` | `/api/tasks` | Create task | Yes (Admin/Manager) |
-| `PUT` | `/api/tasks/{id}` | Update task / mark complete | Yes |
-| `DELETE` | `/api/tasks/{id}` | Delete task | Yes (Admin) |
-| `GET` | `/api/tasks/my-tasks` | Employee's own tasks | Yes (Employee) |
-| `GET` | `/api/dashboard/stats` | Dashboard metrics | Yes |
-| `GET` | `/api/reports/summary` | Reports overview | Yes (Admin/HR) |
-| `GET` | `/api/audit-logs` | System audit trail | Yes (Admin) |
-| `POST` | `/api/profile/upload-image` | Upload profile avatar | Yes |
-| `GET` | `/api/profile/image/{filename}` | Serve profile image | Yes |
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/auth/login` | Login with username or email & receive JWT token |
+| `POST` | `/api/auth/register` | Register new user |
+| `GET` | `/api/auth/me` | Get current session user |
+| `GET` | `/api/employees` | List all employees (paginated, searchable, sortable) |
+| `POST` | `/api/employees` | Create employee |
+| `PUT` | `/api/employees/{id}` | Update employee |
+| `DELETE` | `/api/employees/{id}` | Delete employee |
+| `GET` | `/api/projects` | List all projects |
+| `POST` | `/api/projects` | Create project with tasks |
+| `PUT` | `/api/projects/{id}` | Update project |
+| `DELETE` | `/api/projects/{id}` | Delete project |
+| `GET` | `/api/tasks` | List all tasks |
+| `POST` | `/api/tasks` | Create task |
+| `PUT` | `/api/tasks/{id}` | Update task / mark complete |
+| `DELETE` | `/api/tasks/{id}` | Delete task |
+| `GET` | `/api/tasks/my-tasks` | Employee's own tasks |
+| `GET` | `/api/dashboard/stats` | Dashboard metrics |
+| `GET` | `/api/reports/employee-productivity` | Employee productivity report data |
+| `GET` | `/api/reports/project-health` | Project portfolio health report data |
+| `GET` | `/api/reports/task-status` | Task status report data |
+| `GET` | `/api/audit-logs` | System audit trail |
+| `POST` | `/api/profile/upload-image` | Upload profile avatar |
+| `GET` | `/api/profile/image/{filename}` | Serve profile image |
 
 > Full API documentation: **http://localhost:8080/swagger-ui.html**
 >
-> Import `WorkforceHub.postman_collection.json` into Postman for ready-to-run requests.
+> Import `WorkforceHub.postman_collection.json` into Postman to try the requests.
 
 ---
 
@@ -376,55 +345,35 @@ CREATE TABLE `tasks` (
 
 ```mermaid
 graph TB
-    subgraph CLIENT["🖥️ Client Layer"]
-        direction LR
-        ADMIN_USR(["👨‍💼 Admin / Manager / HR"])
-        EMP_USR(["👨‍💻 Employee"])
+    subgraph CLIENT["🖥️ Client"]
+        USER(["Admin / Manager / HR / Finance / Employee"])
     end
 
     subgraph FRONTEND["⚛️ Frontend — React 19 + Vite"]
-        direction TB
-        UI_AUTH["🔑 Login / Auth Pages"]
-        UI_ADMIN["📊 Admin Dashboard\nEmployee · Project · Task Mgmt\nReports · Audit Logs · Leave"]
-        UI_EMP["🗂️ Employee Portal\nMy Tasks · Kanban · Profile\nLeave Requests · My Projects"]
-    end
-
-    subgraph SECURITY["🔐 Security Layer — Spring Security 6"]
-        JWT_FILTER["JWT Authentication Filter\nHMAC-SHA512 Token Validation"]
-        RBAC{{"⚖️ RBAC\nRole-Based Access Control"}}
+        LOGIN["Login / Register"]
+        GUARDS["Role-based route guards"]
+        PAGES["Dashboard · Employees · Projects · Tasks<br/>Kanban · Reports · Audit Logs · Profile"]
     end
 
     subgraph BACKEND["☕ Backend — Spring Boot 3.2"]
-        direction TB
-        CTRL["🌐 REST Controllers\n/api/auth · /api/employees\n/api/projects · /api/tasks\n/api/reports · /api/audit-logs\n/api/leaves · /api/departments"]
-        SVC["⚙️ Service Layer\nBusiness Logic & Validation\nAuto-Progress Engine\nAudit Log Writer"]
-        REPO["📦 Repository Layer\nSpring Data JPA / Hibernate"]
+        FILTER["JWT Authentication Filter"]
+        CTRL["REST Controllers"]
+        SVC["Service Layer<br/>Business logic · Auto progress · Audit log"]
+        REPO["Repository Layer<br/>Spring Data JPA / Hibernate"]
     end
 
     subgraph DB["🗄️ MySQL 8.0 — workforce_hub"]
-        direction LR
-        T_USERS[("users")]
-        T_EMP[("employees")]
-        T_PROJ[("projects")]
-        T_TASKS[("tasks")]
-        T_DEPT[("departments")]
-        T_AUDIT[("audit_logs")]
-        T_LEAVE[("leave_requests")]
+        TABLES[("users · employees · projects<br/>tasks · departments · audit_logs")]
     end
 
-    ADMIN_USR --> UI_AUTH
-    EMP_USR --> UI_AUTH
-    UI_AUTH --> JWT_FILTER
-    UI_ADMIN --> JWT_FILTER
-    UI_EMP --> JWT_FILTER
-    JWT_FILTER --> RBAC
-    RBAC -->|"ADMIN / MANAGER / HR"| UI_ADMIN
-    RBAC -->|"EMPLOYEE"| UI_EMP
-    UI_ADMIN --> CTRL
-    UI_EMP --> CTRL
+    USER --> LOGIN
+    LOGIN --> GUARDS
+    GUARDS --> PAGES
+    PAGES -->|"Axios + Bearer token"| FILTER
+    FILTER --> CTRL
     CTRL --> SVC
     SVC --> REPO
-    REPO --> T_USERS & T_EMP & T_PROJ & T_TASKS & T_DEPT & T_AUDIT & T_LEAVE
+    REPO --> TABLES
 ```
 
 ---
@@ -436,59 +385,55 @@ sequenceDiagram
     actor User
     participant FE as React Frontend
     participant AUTH as AuthController<br/>/api/auth/login
-    participant SEC as Spring Security<br/>BCrypt Verifier
-    participant JWT as JwtService<br/>HMAC-SHA512
+    participant SEC as Spring Security<br/>AuthenticationManager
+    participant JWT as JwtTokenProvider
     participant DB as MySQL<br/>users table
 
-    User->>FE: Enter email + password
-    FE->>AUTH: POST /api/auth/login<br/>{ email, password }
-    AUTH->>DB: SELECT user WHERE email = ?
-    DB-->>AUTH: User record + hashed password
-    AUTH->>SEC: matches(inputPassword, storedHash)
-    SEC-->>AUTH: ✅ Password valid
-    AUTH->>JWT: generateToken(username, role, 24h)
-    JWT-->>AUTH: Signed JWT Token (HMAC-SHA512)
-    AUTH-->>FE: 200 OK { token, role, username }
-    FE->>FE: Store token in localStorage
+    User->>FE: Enter username or email + password
+    FE->>AUTH: POST /api/auth/login
+    AUTH->>SEC: authenticate(username, password)
+    SEC->>DB: Load user by username or email
+    DB-->>SEC: User + stored password hash
+    SEC-->>AUTH: Authenticated
+    AUTH->>JWT: generateToken (24h expiry)
+    JWT-->>AUTH: Signed JWT
+    AUTH-->>FE: 200 OK { token, user }
+    FE->>FE: Save token in localStorage
 
-    Note over FE,JWT: Every subsequent API call...
+    Note over FE,JWT: Every later API call
 
-    FE->>AUTH: GET /api/employees<br/>Authorization: Bearer <token>
+    FE->>AUTH: Request with Authorization: Bearer token
     AUTH->>JWT: validateToken(token)
-    JWT-->>AUTH: ✅ Valid — username + role
-    AUTH-->>FE: 200 OK — Employee List
+    JWT-->>AUTH: Valid, username extracted
 ```
 
 ---
 
-### 🎭 3. Role-Based Access Control (RBAC) Matrix
+### 🎭 3. Role-Based Access in the React App
 
 ```mermaid
 graph LR
-    subgraph ROLES["User Roles"]
-        R1(["👑 ROLE_ADMIN"])
-        R2(["📋 ROLE_MANAGER"])
-        R3(["🧑‍💼 ROLE_HR"])
-        R4(["👨‍💻 ROLE_EMPLOYEE"])
+    subgraph ROLES["Roles"]
+        R1(["ROLE_ADMIN"])
+        R2(["ROLE_MANAGER"])
+        R3(["ROLE_HR"])
+        R4(["ROLE_FINANCE"])
+        R5(["ROLE_EMPLOYEE"])
     end
 
-    subgraph PERMISSIONS["Access Permissions"]
-        P1["Manage All Employees"]
-        P2["Manage Projects & Tasks"]
-        P3["View All Reports"]
-        P4["View Audit Logs"]
-        P5["Manage Departments"]
-        P6["Approve Leave Requests"]
-        P7["View Own Tasks Only"]
-        P8["Update Own Task Status"]
-        P9["Submit Leave Request"]
-        P10["View Own Profile"]
+    subgraph SCREENS["Screens"]
+        S1["Employee Management"]
+        S2["Create / manage Projects & Tasks"]
+        S3["Reports"]
+        S4["Audit Logs"]
+        S5["Kanban Board"]
     end
 
-    R1 --> P1 & P2 & P3 & P4 & P5 & P6
-    R2 --> P2 & P3 & P6
-    R3 --> P1 & P3 & P5 & P6
-    R4 --> P7 & P8 & P9 & P10
+    R1 --> S1 & S2 & S3 & S4
+    R2 --> S2 & S3 & S4
+    R3 --> S3 & S4
+    R4 --> S3
+    R5 --> S5
 ```
 
 ---
@@ -584,32 +529,23 @@ erDiagram
 
 ---
 
-### ⚡ 5. Task Completion → Auto Project Progress Engine
+### ⚡ 5. Task Completion → Auto Project Progress
 
 ```mermaid
 flowchart TD
-    A(["👨‍💻 Employee / Admin"]) -->|"Updates Task Status"| B
-
-    B["PUT /api/tasks/{id}\n{ status: COMPLETED, progress: 100 }"]
-    B --> C["TaskService.updateTask()"]
-    C --> D["Save task to DB\nTaskRepository.save()"]
-    D --> E{"Is task assigned\nto a project?"}
-
-    E -->|"No"| F(["✅ Task saved — no project update"])
-    E -->|"Yes"| G["syncProjectProgress(projectId)"]
-
-    G --> H["Count all tasks\nfor this project"]
-    H --> I["Count COMPLETED\ntasks for this project"]
-    I --> J["progress = completed / total × 100"]
-
-    J --> K{"progress == 100?"}
-    K -->|"Yes"| L["Set project.status\n= 'Completed' ✅"]
-    K -->|"No"| M["Keep project.status\nas 'In Progress'"]
-
-    L --> N["ProjectRepository.save()"]
-    M --> N
-    N --> O["AuditLogService.log()\nACTION: TASK_UPDATED"]
-    O --> P(["📊 Dashboard KPIs auto-updated\nProject progress bar refreshed"])
+    A(["Employee / Admin updates a task"]) --> B["PUT /api/tasks/{id}"]
+    B --> C["TaskServiceImpl.updateTask()"]
+    C --> D["Save task"]
+    D --> E{"Task belongs to a project?"}
+    E -->|"No"| F(["Task saved"])
+    E -->|"Yes"| G["updateProjectProgress(project)"]
+    G --> H["progress = completed tasks / total tasks × 100"]
+    H --> I{"progress == 100?"}
+    I -->|"Yes"| J["Project status = Completed"]
+    I -->|"No"| K["Project status = In Progress"]
+    J --> L["Save project"]
+    K --> L
+    L --> M(["Dashboard shows updated progress"])
 ```
 
 ---
@@ -618,36 +554,17 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    A(["🌐 HTTP Request"]) --> B
-
-    subgraph SPRING_CHAIN["Spring Boot Filter Chain"]
-        B["CorsFilter\nAllow React localhost:3000"]
-        B --> C["JwtAuthenticationFilter\nExtract Bearer Token"]
-        C --> D{"Token\nValid?"}
-        D -->|"❌ Invalid / Missing"| E["401 Unauthorized"]
-        D -->|"✅ Valid"| F["Load UserDetails\nSet SecurityContext"]
-    end
-
+    A(["HTTP request"]) --> B["CORS"]
+    B --> C["JwtAuthenticationFilter<br/>reads Bearer token"]
+    C --> D{"Token valid?"}
+    D -->|"Yes"| E["Set user in SecurityContext"]
+    D -->|"No"| F["Continue without a user"]
+    E --> G["REST Controller"]
     F --> G
-
-    subgraph CONTROLLER["REST Controller Layer"]
-        G["@RestController\nRoute matching + request mapping"]
-        G --> H["@PreAuthorize\nRole permission check"]
-        H --> I{"Authorized?"}
-        I -->|"❌ Forbidden"| J["403 Forbidden"]
-        I -->|"✅ Allowed"| K["Call Service method"]
-    end
-
-    K --> L
-
-    subgraph SERVICE["Service + Repository Layer"]
-        L["Service: Business Logic\nValidation · Calculation"]
-        L --> M["JPA Repository\nHibernate ORM Query"]
-        M --> N[("MySQL 8.0\nworkforce_hub")]
-    end
-
-    N --> O["Build Response DTO"]
-    O --> P(["📦 JSON Response\n200 OK / 201 Created"])
+    G --> H["Service layer"]
+    H --> I["JPA Repository"]
+    I --> J[("MySQL")]
+    J --> K(["JSON response"])
 ```
 
 ---
@@ -679,9 +596,9 @@ flowchart LR
 
 WorkforceHub provides three comprehensive report modules with automated **PDF** and **Excel (.xlsx)** export capabilities:
 
-1. 👥 **Employee-wise Task Report**: Aggregates task distribution, completed counts, pending items, and completion percentages per employee.
-2. 📁 **Project Progress Report**: Tracks real-time project progress percentages, completion status, department scopes, and budgets.
-3. ✅ **Pending Task Report**: Filters all active tasks requiring action, detailing assignees, project scopes, priorities, and deadlines.
+1. 👥 **Employee Productivity Report**: Aggregates task distribution, completed counts, pending items, and completion percentages per employee.
+2. 📁 **Project Portfolio Health Report**: Tracks project progress percentages, status, departments, budgets, and deadlines.
+3. ✅ **Task Status Report**: Lists tasks with their project, assignee, priority, status, and due date.
 
 ### 📄 Exported Report Deliverables
 
@@ -691,7 +608,7 @@ WorkforceHub provides three comprehensive report modules with automated **PDF** 
   - 📁 [`Workforce_Project_Portfolio_Health_Report.xlsx`](Workforce_Project_Portfolio_Health_Report.xlsx)
   - ✅ [`Workforce_Task_Status_Report.xlsx`](Workforce_Task_Status_Report.xlsx)
 
-### 📋 1. Employee-wise Task Report Data Preview
+### 📋 1. Employee Productivity Report Data Preview
 
 | Employee Code | Employee Name | Department | Total Assigned | Pending | Completed | Completion Rate |
 |---|---|---|---|---|---|---|
@@ -702,7 +619,7 @@ WorkforceHub provides three comprehensive report modules with automated **PDF** 
 | `EMP-1005` | Kumar Varma | Finance | 1 | 0 | 1 | **100%** |
 | `EMP-1006` | Krishna K | Human Resources | 5 | 5 | 0 | 0% |
 
-### 📋 2. Project Progress Report Data Preview
+### 📋 2. Project Portfolio Health Report Data Preview
 
 | Project Code | Project Name | Department | Status | Budget | Deadline | Progress % |
 |---|---|---|---|---|---|---|
@@ -720,26 +637,27 @@ mvn test
 ```
 
 Tests cover:
-- `AuthServiceTest` — login, registration, token generation
-- `EmployeeServiceTest` — CRUD, pagination, search
-- `ProjectServiceTest` — create, update, delete, initial tasks
-- `TaskServiceTest` — task lifecycle, progress sync
+- `AuthServiceImplTest` — login, registration
+- `EmployeeServiceImplTest` — CRUD, pagination, search
+- `ProjectServiceImplTest` — create, update, delete, initial tasks
+- `TaskServiceImplTest` — task lifecycle, progress sync
+- `DashboardServiceImplTest` — dashboard statistics
 
 ---
 
 ## 🔒 Security Notes
 
-- All passwords stored as **BCrypt** hashes (never plain text)
+- Passwords of registered accounts are stored as **BCrypt** hashes
 - JWT tokens expire in **24 hours**
 - All sensitive config (DB password, JWT secret, email) loaded via **environment variables**
 - Never commit `.env` to Git — use `.env.example` as template
-- Employees **cannot** access Admin routes — enforced at both frontend (route guards) and backend (Spring Security)
+- Route guards in the React app limit which screens each role can open
 
 ---
 
 ## 🚀 Future Enhancements
 
-- [ ] Email notifications for task assignments and deadlines
+- [ ] Enforce role-based authorization on the backend API endpoints
 - [ ] Real-time notifications using WebSockets
 - [ ] Multi-tenant organization support
 - [ ] Advanced analytics with charts (Recharts / Chart.js)
@@ -755,7 +673,7 @@ Tests cover:
 1. Open Postman
 2. Click **Import** → select `WorkforceHub.postman_collection.json`
 3. Set collection variable `base_url = http://localhost:8080`
-4. Run **Auth > Login (Admin)** — token is auto-saved to `jwt_token`
+4. Run **Authentication > Login (Admin)** — token is auto-saved to `jwt_token`
 5. All other requests use `{{jwt_token}}` automatically
 
 ---
@@ -776,4 +694,3 @@ Edit `backend/docker-compose.yml` to set your MySQL root password before running
 **WorkforceHub Enterprise** — Smart Employee & Project Management System
 
 Built with ☕ Java + Spring Boot 3 & ⚛️ React 19
-
